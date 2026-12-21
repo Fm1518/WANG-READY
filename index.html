@@ -257,6 +257,9 @@ function reflect(i){
 
 function renderProgress(){
  const box=document.getElementById('reflections');
+if(!document.getElementById('developmentChart')){
+ box.insertAdjacentHTML('beforebegin','<div class="panel"><h3>📊 Økter per uke</h3><div id="developmentChart"></div></div>');
+}
  box.innerHTML=records.length?records.slice().reverse().map(r=>`
  <div class="panel">
  <div class="tag">${r.date} · ${r.day}</div>
@@ -266,7 +269,44 @@ function renderProgress(){
  <p><b>Dette vil jeg øve mer på:</b><br>${safe(r.difficult)||'Ikke registrert'}</p>
  <p><b>Neste fokus:</b><br>${safe(r.next)||'Ikke registrert'}</p>
  </div>`).join(''):'<p class="muted">Her vises refleksjonene dine etter hvert som du gjennomfører økter.</p>';
- updateCounts();
+  updateCounts();
+ renderDevelopmentChart();
+}
+ function renderDevelopmentChart(){
+ const box=document.getElementById('reflections');
+
+ const weekly={};
+
+ records.forEach(r=>{
+  if(!r.date)return;
+  const date=new Date(r.date);
+  if(isNaN(date))return;
+
+  const start=new Date(date);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const key=start.toLocaleDateString('no-NO');
+
+  weekly[key]=(weekly[key]||0)+1;
+ });
+
+ const weeks=Object.entries(weekly).slice(-6);
+
+ const chart=document.getElementById('developmentChart');
+ if(!chart)return;
+
+ if(weeks.length===0){
+  chart.innerHTML='<p>Gjennomfør økter for å se utviklingen din.</p>';
+  return;
+ }
+
+ chart.innerHTML=weeks.map(([week,count])=>`
+  <div style="margin:12px 0">
+   <div class="muted">${week} · ${count} økter</div>
+   <div style="background:#26364b;border-radius:8px;height:14px">
+    <div style="background:#ff8a32;width:${Math.min(count/4*100,100)}%;height:14px;border-radius:8px"></div>
+   </div>
+  </div>
+ `).join('');
 }
 
 function safe(s){
