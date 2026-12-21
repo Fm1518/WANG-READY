@@ -148,7 +148,23 @@ function generatePlan(){
  localStorage.setItem('wang-plan',JSON.stringify(plan));
  renderPlan();
 }
+function getNextWeekPriority(){
+ const records=JSON.parse(localStorage.getItem('wang-records')||'[]');
 
+ if(records.length===0){
+  return 'Gjennomfør noen treningsøkter først. Da kan WANG READY analysere utviklingen din.';
+ }
+
+ const difficulties=records
+  .map(r=>r.difficulty)
+  .filter(Boolean);
+
+ if(difficulties.length===0){
+  return 'Skriv refleksjoner etter øktene, slik at appen kan finne ut hva du bør prioritere.';
+ }
+
+ return 'Se gjennom refleksjonene dine og velg området du ønsker å forbedre neste uke.';
+}
 function renderPlan(){
  const box=document.getElementById('weeklyPlan');
  if(!plan.length){box.innerHTML='';return;}
@@ -160,7 +176,11 @@ function renderPlan(){
  <p>${s.tasks.map(t=>'• '+t).join('<br>')}</p>
  <button class="secondary" onclick="completeSession(${i})">${s.done?'Økt gjennomført':'Marker som gjennomført'}</button>
  ${s.done?`<button class="secondary" onclick="reflect(${i})">Skriv refleksjon</button>`:''}
- </div>`).join('');
+ </div>`) .join('')+
+ '<div class="session">'+
+ '<h3>🎯 Neste uke bør prioritere</h3>'+
+ '<p>'+getNextWeekPriority()+'</p>'+
+ '</div>';
 }
 
 function completeSession(i){
