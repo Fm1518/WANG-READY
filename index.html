@@ -183,32 +183,36 @@ plan=selected.map((d,i)=>{
  renderPlan();
 }
 function getNextWeekPriority(){
+ const recfunction getNextWeekPriority(){
  const records=JSON.parse(localStorage.getItem('wang-records')||'[]');
 
  if(records.length===0){
-  return 'Gjennomfør noen treningsøkter først. Da kan appen analysere utviklingen din.';
+  return 'Gjennomfør noen økter først, så kan appen analysere utviklingen din.';
  }
 
- const reflections=records.filter(r=>r.difficult||r.next);
+ const latest=records.slice(-5);
 
- if(reflections.length===0){
-  return 'Skriv refleksjoner etter øktene for å få personlige anbefalinger.';
- }
-
- const latest=reflections.slice(-3);
-
+ const mastered=latest.map(r=>r.mastered).filter(Boolean);
  const difficulties=latest.map(r=>r.difficult).filter(Boolean);
  const nextGoals=latest.map(r=>r.next).filter(Boolean);
 
- let result='Basert på refleksjonene dine: ';
+ let result='<b>Dette mestrer du:</b><br>';
 
- if(difficulties.length){
-  result+='Du bør jobbe videre med: '+difficulties.join(', ')+'. ';
- }
+ result+=mastered.length
+  ?mastered.join(', ')
+  :'Ingen mestringspunkter registrert ennå.';
 
- if(nextGoals.length){
-  result+='Fokus fremover: '+nextGoals[nextGoals.length-1]+'.';
- }
+ result+='<br><br><b>Dette bør du utvikle:</b><br>';
+
+ result+=difficulties.length
+  ?difficulties.join(', ')
+  :'Ingen spesielle utfordringer registrert.';
+
+ result+='<br><br><b>Ditt neste fokus:</b><br>';
+
+ result+=nextGoals.length
+  ?nextGoals[nextGoals.length-1]
+  :'Fortsett å jobbe jevnt med treningen.';
 
  return result;
 }
