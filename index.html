@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d32">
+<title>WANG READY</title>
+<style>
+:root{--navy:#101d32;--panel:#1b2b43;--orange:#ff8a24;--muted:#a9b8cb;--white:#f5f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--white);font-family:Arial,sans-serif;padding-bottom:35px}
+header{padding:25px 20px 15px;background:#14243b}
+header h1{margin:0;font-size:28px;letter-spacing:1px}
+header h1 span{color:var(--orange)}
+header p{color:var(--muted);font-size:12px;letter-spacing:1px}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px;background:#14243b}
+nav button{white-space:nowrap;background:var(--panel);color:white;border:0;padding:12px;border-radius:10px}
+nav button.active{background:var(--orange);color:#101d32;font-weight:bold}
+main{padding:16px;max-width:750px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:20px}
+h3{font-size:16px}
+.panel{background:var(--panel);padding:17px;border-radius:15px;margin:14px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;margin:13px 0 6px;font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #40516a;border-radius:9px;background:#14243b;color:white;font-size:15px}
+textarea{min-height:75px;resize:vertical}
+button.primary{background:var(--orange);color:#101d32;font-weight:bold;border:0;border-radius:10px;padding:13px;width:100%;margin-top:13px;font-size:15px}
+button.secondary{background:#31445f;color:white;border:0;border-radius:9px;padding:10px;margin-top:8px}
+.day{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #34455c}
+.day input{width:auto}
+.day label{margin:0;flex:1;color:white}
+.session{border-left:4px solid var(--orange);padding:13px;background:#20334d;border-radius:8px;margin:12px 0}
+.session.done{border-left-color:#54c58a;opacity:.75}
+.session p{font-size:13px;color:var(--muted);line-height:1.5}
+.tag{font-size:11px;color:var(--orange);font-weight:bold}
+.stat{font-size:27px;font-weight:bold;color:var(--orange)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>WANG <span>READY</span></h1>
+<p>DIN TRENING. DIN UTVIKLING. DITT MÅL.</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Hjem</button>
+<button onclick="showPage('plan',this)">Min uke</button>
+<button onclick="showPage('progress',this)">Utvikling</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="panel">
+ <div class="tag">VELKOMMEN TIL WANG READY</div>
+ <h2>Små steg. Gode økter.</h2>
+ <p class="muted">En personlig treningsplanlegger for forberedelser til opptaksprøve.</p>
+</div>
+<div class="panel">
+ <h3>Min utvikling</h3>
+ <div class="stat" id="completedCount">0</div>
+ <p class="muted">Gjennomførte økter</p>
+</div>
+<div class="panel">
+ <h3>Kom i gang</h3>
+ <p class="muted">Velg treningsdager og hvor mye tid du har. WANG READY setter sammen en ukeplan.</p>
+ <button class="primary" onclick="showPage('plan',document.querySelectorAll('nav button')[1])">Lag min treningsplan</button>
+</div>
+<div class="panel">
+ <h3>Treningsområder</h3>
+ <p class="muted">Beep-test · Hinderløype · Stige · Koordinasjon · Balanse · Rytme · Spenst · Ballkontroll</p>
+</div>
+</section>
+
+<section id="plan" class="page">
+<h2>Min treningsuke</h2>
+<p class="muted">Huk av dagene du kan trene, og velg hvor mye tid du har.</p>
+<div class="panel">
+<h3>Tilgjengelige dager</h3>
+<div id="days"></div>
+<button class="primary" onclick="generatePlan()">Lag ukeplan</button>
+</div>
+<div id="weeklyPlan"></div>
+</section>
+
+<section id="progress" class="page">
+<h2>Min utvikling</h2>
+<div class="panel">
+<div class="stat" id="progressCount">0</div>
+<p class="muted">Gjennomførte treningsøkter</p>
+</div>
+<div id="reflections"></div>
+</section>
+</main>
+
+<script>
+const dayNames=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+const workouts=[
+ {name:'Beep-test og utholdenhet',focus:'Utholdenhet',tasks:['10 min rolig oppvarming','Løp korte intervaller i kontrollert tempo','Øv på jevn fart og vendinger','5 min rolig nedtrapping']},
+ {name:'Hinderløype og motorikk',focus:'Motorikk',tasks:['Varm opp med lett bevegelse','Øv på å bevege deg rundt og over lave hinder','Tren retningsforandringer og kroppskontroll','Avslutt rolig']},
+ {name:'Stige og fotarbeid',focus:'Koordinasjon',tasks:['Varm opp med lett gange og jogg','Øv på enkle stigemønstre','Varier rytme og retning','Gjenta med god kontroll']},
+ {name:'Balanse og koordinasjon',focus:'Balanse',tasks:['Varm opp rolig','Øv på balanse på ett bein nær støtte','Tren kontrollert retningsforandring','Avslutt med lett bevegelighet']},
+ {name:'Spenst og rytme',focus:'Spenst',tasks:['Varm opp grundig','Øv på rytme og kontrollerte satsbevegelser','Tren lette hopp med god landing','Avslutt rolig']},
+ {name:'Ballkontroll og samarbeid',focus:'Ballkontroll',tasks:['Varm opp med ball','Øv på kast og mottak','Tren koordinasjon med ball','Prøv en enkel samarbeidsoppgave']}
+];
+let plan=JSON.parse(localStorage.getItem('wang-plan')||'[]');
+let records=JSON.parse(localStorage.getItem('wang-records')||'[]');
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ if(id==='progress')renderProgress();
+ if(id==='plan')renderPlan();
+}
+
+function createDays(){
+ const box=document.getElementById('days');
+ box.innerHTML=dayNames.map((d,i)=>`
+ <div class="day">
+ <input type="checkbox" id="day${i}">
+ <label for="day${i}">${d}</label>
+ <select id="time${i}" style="width:105px">
+ <option value="20">20 min</option>
+ <option value="30" selected>30 min</option>
+ <option value="45">45 min</option>
+ <option value="60">60 min</option>
+ </select>
+ </div>`).join('');
+}
+
+function generatePlan(){
+ const selected=dayNames.map((d,i)=>({
+ day:d,index:i,minutes:Number(document.getElementById('time'+i).value)
+ })).filter(x=>document.getElementById('day'+x.index).checked);
+
+ if(selected.length===0){alert('Velg minst én treningsdag.');return;}
+ if(selected.length>4){alert('Velg maks fire treningsdager for å sikre nok restitusjon.');return;}
+
+ plan=selected.map((d,i)=>{
+ const workout=workouts[i%workouts.length];
+ return {...d,name:workout.name,focus:workout.focus,tasks:workout.tasks,done:false};
+ });
+ localStorage.setItem('wang-plan',JSON.stringify(plan));
+ renderPlan();
+}
+
+function renderPlan(){
+ const box=document.getElementById('weeklyPlan');
+ if(!plan.length){box.innerHTML='';return;}
+ box.innerHTML='<h3>Din plan</h3>'+plan.map((s,i)=>`
+ <div class="session ${s.done?'done':''}">
+ <div class="tag">${s.day.toUpperCase()} · ${s.minutes} MIN</div>
+ <h3>${s.name}</h3>
+ <p>Fokus: ${s.focus}</p>
+ <p>${s.tasks.map(t=>'• '+t).join('<br>')}</p>
+ <button class="secondary" onclick="completeSession(${i})">${s.done?'Økt gjennomført':'Marker som gjennomført'}</button>
+ ${s.done?`<button class="secondary" onclick="reflect(${i})">Skriv refleksjon</button>`:''}
+ </div>`).join('');
+}
+
+function completeSession(i){
+ if(plan[i].done)return;
+ plan[i].done=true;
+ localStorage.setItem('wang-plan',JSON.stringify(plan));
+ records.push({date:new Date().toLocaleDateString('no-NO'),name:plan[i].name,day:plan[i].day,minutes:plan[i].minutes,mastered:'',difficult:'',next:''});
+ localStorage.setItem('wang-records',JSON.stringify(records));
+ renderPlan();
+ updateCounts();
+}
+
+function reflect(i){
+ const record=records[records.length-1];
+ if(!record)return;
+ const mastered=prompt('Hva synes du at du mestret i økten?');
+ if(mastered===null)return;
+ const difficult=prompt('Hva vil du øve mer på?')||'';
+ const next=prompt('Hva vil du fokusere på neste gang?')||'';
+ record.mastered=mastered;
+ record.difficult=difficult;
+ record.next=next;
+ localStorage.setItem('wang-records',JSON.stringify(records));
+ alert('Refleksjonen er lagret!');
+ renderProgress();
+}
+
+function renderProgress(){
+ const box=document.getElementById('reflections');
+ box.innerHTML=records.length?records.slice().reverse().map(r=>`
+ <div class="panel">
+ <div class="tag">${r.date} · ${r.day}</div>
+ <h3>${r.name}</h3>
+ <p class="muted">Tid: ${r.minutes} minutter</p>
+ <p><b>Dette mestret jeg:</b><br>${safe(r.mastered)||'Ikke registrert'}</p>
+ <p><b>Dette vil jeg øve mer på:</b><br>${safe(r.difficult)||'Ikke registrert'}</p>
+ <p><b>Neste fokus:</b><br>${safe(r.next)||'Ikke registrert'}</p>
+ </div>`).join(''):'<p class="muted">Her vises refleksjonene dine etter hvert som du gjennomfører økter.</p>';
+ updateCounts();
+}
+
+function safe(s){
+ const d=document.createElement('div');
+ d.textContent=s||'';
+ return d.innerHTML;
+}
+function updateCounts(){
+ const count=records.length;
+ document.getElementById('completedCount').textContent=count;
+ document.getElementById('progressCount').textContent=count;
+}
+createDays();
+renderPlan();
+updateCounts();
+</script>
+</body>
+</html>
