@@ -132,7 +132,34 @@ function createDays(){
  </select>
  </div>`).join('');
 }
+function getPriorityFocus(){
+ const records=JSON.parse(localStorage.getItem('wang-records')||'[]');
+ const reflections=records.filter(r=>r.difficult);
 
+ if(reflections.length===0)return null;
+
+ const latest=reflections.slice(-3);
+ const text=latest.map(r=>r.difficult.toLowerCase()).join(' ');
+
+ const keywords={
+  'Uthållighet':['uthållighet','utholdenhet','kondisjon','beep'],
+  'Motorikk':['motorikk','hinder','smidighet'],
+  'Koordinasjon':['koordinasjon','stige','fotarbeid'],
+  'Balanse':['balanse','stabilitet'],
+  'Spenst':['spenst','hopp','landing'],
+  'Ballkontroll':['ball','kast','mottak']
+ };
+
+ let best=null;
+ let highest=0;
+
+ Object.entries(keywords).forEach(([focus,words])=>{
+  const score=words.filter(word=>text.includes(word)).length;
+  if(score>highest){highest=score;best=focus;}
+ });
+
+ return best;
+}
 function generatePlan(){
  const selected=dayNames.map((d,i)=>({
  day:d,index:i,minutes:Number(document.getElementById('time'+i).value)
@@ -141,10 +168,17 @@ function generatePlan(){
  if(selected.length===0){alert('Velg minst én treningsdag.');return;}
  if(selected.length>4){alert('Velg maks fire treningsdager for å sikre nok restitusjon.');return;}
 
- plan=selected.map((d,i)=>{
- const workout=workouts[i%workouts.length];
+ const priority=getPriorityFocus();
+
+const sortedWorkouts=priority
+ ? [...workouts].sort((a,b)=>
+    Number(b.focus===priority)-Number(a.focus===priority))
+ : workouts;
+
+plan=selected.map((d,i)=>{
+ const workout=sortedWorkouts[i%sortedWorkouts.length];
  return {...d,name:workout.name,focus:workout.focus,tasks:workout.tasks,done:false};
- });
+});
  localStorage.setItem('wang-plan',JSON.stringify(plan));
  renderPlan();
 }
