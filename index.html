@@ -271,6 +271,27 @@ if(!document.getElementById('developmentChart')){
  </div>`).join(''):'<p class="muted">Her vises refleksjonene dine etter hvert som du gjennomfører økter.</p>';
   updateCounts();
  renderDevelopmentChart();
+ renderTotalStats(); 
+}
+ function renderTotalStats(){
+ const box=document.getElementById('reflections');
+ const total=records.length;
+ const completed=plan.filter(s=>s.done).length;
+ const planned=plan.length;
+ const percent=planned?Math.round(completed/planned*100):0;
+
+ let stats=document.getElementById('totalStats');
+
+ if(!stats){
+  box.insertAdjacentHTML('beforebegin','<div class="panel" id="totalStats"></div>');
+  stats=document.getElementById('totalStats');
+ }
+
+ stats.innerHTML=
+ '<h3>📈 Min statistikk</h3>'+
+ '<p>Fullførte økter totalt: <b>'+total+'</b></p>'+
+ '<p>Denne ukens gjennomføring: <b>'+percent+'%</b></p>'+
+ '<p>'+completed+' av '+planned+' økter fullført denne uken</p>';
 }
  function renderDevelopmentChart(){
  const box=document.getElementById('reflections');
